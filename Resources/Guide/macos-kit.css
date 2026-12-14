@@ -1,0 +1,303 @@
+/* macos-kit.css — kit UI della skill webapp-to-macos-app.
+ *
+ * Imita lo stile di macOS 26 «Liquid Glass» in una pagina web. Non è il materiale vero (che esiste solo
+ * nei framework Apple): i valori di sfocatura, trasparenza e raggi qui sotto sono SCELTI A OCCHIO, non
+ * valori ufficiali Apple. Le regole seguite vengono dalle Human Interface Guidelines (Materials, Dark Mode,
+ * Color), lette il 10/11/2026:
+ *  - il vetro solo nello strato dei controlli e della navigazione (barra degli strumenti, selettori,
+ *    pulsanti, finestre modali), mai nel contenuto: il contenuto usa sfondi pieni («standard materials»);
+ *  - usarlo con parsimonia, solo sugli elementi funzionali più importanti;
+ *  - testo leggibile: contrasto almeno 4,5:1, meglio 7:1 per il testo piccolo;
+ *  - rispettare Riduci trasparenza, Aumenta contrasto e Riduci movimento.
+ * Dove gira dentro WebKit (Safari, WKWebView) usa i colori di sistema `-apple-system-*`, così l'accento
+ * è quello scelto in Impostazioni di Sistema; altrove usa i valori di riserva (approssimati).
+ *
+ * Tema: <html data-theme="light|dark"> forza un aspetto; senza attributo segue il sistema.
+ */
+
+:root {
+  color-scheme: light dark;
+  --mk-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mk-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Tema chiaro (valori di riserva approssimati) */
+  --mk-bg: #f5f5f7;               /* sfondo della finestra: strato del contenuto */
+  --mk-surface: #ffffff;           /* riquadri di contenuto, pieni */
+  --mk-surface-2: #f0f0f3;         /* campi di testo, aree secondarie */
+  --mk-label: #1d1d1f;
+  --mk-label-2: #5c5c63;           /* testo secondario, contrasto > 4,5:1 su --mk-surface */
+  --mk-separator: rgba(0, 0, 0, 0.1);
+  --mk-accent: #0068da;            /* riserva scurita per contrasto testo; WebKit usa l'accento di sistema */
+  --mk-accent-fill: #007aff;
+  --mk-on-accent: #ffffff;
+  --mk-danger: #c4271c;
+  --mk-warning-bg: #fff4d6;
+  --mk-warning-ink: #6b4a00;
+  --mk-focus: color-mix(in srgb, var(--mk-accent-fill) 55%, transparent);
+
+  /* Vetro (strato dei controlli): valori scelti a occhio */
+  --mk-glass-fill: rgba(255, 255, 255, 0.62);
+  --mk-glass-stroke: rgba(255, 255, 255, 0.75);
+  --mk-glass-edge: rgba(0, 0, 0, 0.08);
+  --mk-glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --mk-glass-blur: blur(22px) saturate(180%);
+
+  --mk-radius-s: 8px;
+  --mk-radius-m: 14px;
+  --mk-radius-l: 22px;
+  --mk-capsule: 999px;
+  --mk-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --mk-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Tema scuro: da sistema (se non è forzato il chiaro) o forzato */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mk-bg: #1e1e20;
+    --mk-surface: #2a2a2d;
+    --mk-surface-2: #333337;
+    --mk-label: #f5f5f7;
+    --mk-label-2: #b0b0b8;
+    --mk-separator: rgba(255, 255, 255, 0.12);
+    --mk-accent: #4ea1ff;
+    --mk-accent-fill: #0a84ff;
+    --mk-danger: #ff6b5e;
+    --mk-warning-bg: #3d3112;
+    --mk-warning-ink: #ffd98a;
+    --mk-glass-fill: rgba(40, 40, 44, 0.55);
+    --mk-glass-stroke: rgba(255, 255, 255, 0.14);
+    --mk-glass-edge: rgba(0, 0, 0, 0.4);
+    --mk-glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --mk-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+}
+:root[data-theme="dark"] {
+  --mk-bg: #1e1e20;
+  --mk-surface: #2a2a2d;
+  --mk-surface-2: #333337;
+  --mk-label: #f5f5f7;
+  --mk-label-2: #b0b0b8;
+  --mk-separator: rgba(255, 255, 255, 0.12);
+  --mk-accent: #4ea1ff;
+  --mk-accent-fill: #0a84ff;
+  --mk-danger: #ff6b5e;
+  --mk-warning-bg: #3d3112;
+  --mk-warning-ink: #ffd98a;
+  --mk-glass-fill: rgba(40, 40, 44, 0.55);
+  --mk-glass-stroke: rgba(255, 255, 255, 0.14);
+  --mk-glass-edge: rgba(0, 0, 0, 0.4);
+  --mk-glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --mk-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* In WebKit: colori di sistema veri (seguono color-scheme e l'accento scelto dall'utente). */
+@supports (color: -apple-system-control-accent) {
+  :root {
+    --mk-accent-fill: -apple-system-control-accent;
+    --mk-accent: -apple-system-control-accent;
+  }
+}
+
+/* Aumenta contrasto */
+@media (prefers-contrast: more) {
+  :root {
+    --mk-separator: color-mix(in srgb, var(--mk-label) 45%, transparent);
+    --mk-label-2: var(--mk-label);
+    --mk-glass-edge: var(--mk-label);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font: 14px/1.5 var(--mk-font);
+  background: var(--mk-bg);
+  color: var(--mk-label);
+  -webkit-font-smoothing: antialiased;
+}
+code, pre, .mk-mono { font-family: var(--mk-mono); }
+::selection { background: color-mix(in srgb, var(--mk-accent-fill) 30%, transparent); }
+
+/* ---------- Vetro: solo strato dei controlli ---------- */
+.mk-glass {
+  background: var(--mk-glass-fill);
+  -webkit-backdrop-filter: var(--mk-glass-blur);
+  backdrop-filter: var(--mk-glass-blur);
+  border: 1px solid var(--mk-glass-edge);
+  box-shadow: var(--mk-glass-shadow), inset 0 1px 0 var(--mk-glass-stroke);
+}
+/* Riduci trasparenza: il vetro diventa pieno */
+@media (prefers-reduced-transparency: reduce) {
+  .mk-glass { background: var(--mk-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Barra degli strumenti fluttuante (navigazione e controlli sopra il contenuto) */
+.mk-toolbar {
+  position: sticky; top: 10px; z-index: 20;
+  display: flex; align-items: center; gap: 12px;
+  margin: 10px auto 0; padding: 8px 10px 8px 18px;
+  max-width: calc(100% - 24px);
+  border-radius: var(--mk-capsule);
+}
+.mk-toolbar .mk-title { display: flex; flex-direction: column; min-width: 0; }
+.mk-toolbar .mk-title b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-toolbar .mk-title span { font-size: 12px; color: var(--mk-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-toolbar .mk-spacer { flex: 1; }
+.mk-controls { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- Contenuto: superfici piene ---------- */
+.mk-card {
+  background: var(--mk-surface);
+  border: 1px solid var(--mk-separator);
+  border-radius: var(--mk-radius-l);
+  box-shadow: var(--mk-shadow-card);
+  padding: 18px;
+}
+.mk-card h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+.mk-muted { color: var(--mk-label-2); }
+.mk-label { display: block; font-size: 12px; font-weight: 500; color: var(--mk-label-2); margin: 14px 0 6px; }
+.mk-field, .mk-card select, .mk-card textarea, .mk-card input[type="text"], .mk-card input[type="search"] {
+  width: 100%;
+  font: 13px/1.45 var(--mk-font);
+  color: var(--mk-label);
+  background: var(--mk-surface-2);
+  border: 1px solid var(--mk-separator);
+  border-radius: var(--mk-radius-m);
+  padding: 9px 12px;
+  transition: border-color .15s, box-shadow .15s;
+}
+textarea.mk-code { font-family: var(--mk-mono); font-size: 12.5px; }
+/* Menu a tendina: stesso campo arrotondato, freccia disegnata (WebKit altrimenti usa il controllo vecchio). */
+select.mk-field, .mk-card select {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+.mk-field:focus, .mk-card select:focus, .mk-card textarea:focus, .mk-card input:focus {
+  outline: none; border-color: var(--mk-accent-fill); box-shadow: 0 0 0 3px var(--mk-focus);
+}
+.mk-field:disabled, .mk-card textarea:disabled { opacity: .55; }
+
+/* ---------- Pulsanti a capsula ---------- */
+.mk-btn {
+  -webkit-appearance: none; appearance: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: 600 13px/1 var(--mk-font);
+  min-height: 32px; padding: 0 16px;
+  border-radius: var(--mk-capsule);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform .12s var(--mk-ease), background-color .15s, box-shadow .15s;
+}
+.mk-btn:active { transform: scale(0.97); }
+.mk-btn:focus-visible, .mk-icon-btn:focus-visible, .mk-seg button:focus-visible {
+  outline: none; box-shadow: 0 0 0 3px var(--mk-focus);
+}
+.mk-btn--primary { background: var(--mk-accent-fill); color: var(--mk-on-accent); }
+.mk-btn--primary:hover { filter: brightness(1.06); }
+.mk-btn--secondary { background: var(--mk-surface-2); color: var(--mk-label); border-color: var(--mk-separator); }
+.mk-btn--secondary:hover { background: color-mix(in srgb, var(--mk-surface-2) 85%, var(--mk-label)); }
+.mk-btn--ghost { background: transparent; color: var(--mk-accent); }
+
+/* Pulsante tondo con icona (es. «?») */
+.mk-icon-btn {
+  -webkit-appearance: none; appearance: none;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  font: 600 15px/1 var(--mk-font); color: var(--mk-label);
+  background: transparent; border: 1px solid var(--mk-separator);
+  cursor: pointer; transition: background-color .15s, transform .12s var(--mk-ease);
+}
+.mk-icon-btn:hover { background: color-mix(in srgb, var(--mk-label) 8%, transparent); }
+.mk-icon-btn:active { transform: scale(0.94); }
+
+/* ---------- Selettore a segmenti (tema chiaro/scuro/sistema) ---------- */
+.mk-seg {
+  display: inline-flex; padding: 2px; gap: 2px;
+  border-radius: var(--mk-capsule);
+  background: color-mix(in srgb, var(--mk-label) 7%, transparent);
+  border: 1px solid var(--mk-separator);
+}
+.mk-seg button {
+  -webkit-appearance: none; appearance: none;
+  display: inline-grid; place-items: center;
+  width: 32px; height: 26px; padding: 0;
+  border-radius: var(--mk-capsule); border: 0;
+  background: transparent; color: var(--mk-label-2); cursor: pointer;
+  transition: background-color .18s var(--mk-ease), color .18s;
+}
+.mk-seg button svg { width: 15px; height: 15px; }
+.mk-seg button[aria-checked="true"] {
+  background: var(--mk-surface); color: var(--mk-label);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .15), 0 0 0 .5px rgba(0, 0, 0, .06);
+}
+
+/* ---------- Guida (modale) ---------- */
+dialog.mk-help {
+  width: min(860px, calc(100vw - 32px));
+  height: min(640px, calc(100vh - 48px));
+  padding: 0; border-radius: var(--mk-radius-l);
+  color: var(--mk-label);
+  overflow: hidden;
+}
+dialog.mk-help[open] { display: flex; flex-direction: column; animation: mk-pop .22s var(--mk-ease); }
+dialog.mk-help::backdrop { background: rgba(0, 0, 0, 0.28); }
+@keyframes mk-pop { from { opacity: 0; transform: scale(.97) translateY(6px); } to { opacity: 1; transform: none; } }
+.mk-help header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 14px 12px 20px; border-bottom: 1px solid var(--mk-separator);
+}
+.mk-help header h2 { font-size: 17px; margin: 0; flex: 1; }
+.mk-help header input[type="search"] {
+  width: 220px; font: 13px var(--mk-font); color: var(--mk-label);
+  background: color-mix(in srgb, var(--mk-label) 7%, transparent);
+  border: 1px solid var(--mk-separator); border-radius: var(--mk-capsule); padding: 6px 12px;
+}
+.mk-help header input[type="search"]:focus { outline: none; box-shadow: 0 0 0 3px var(--mk-focus); }
+.mk-help .mk-help-body { flex: 1; display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+.mk-help nav { overflow: auto; padding: 12px 8px; border-right: 1px solid var(--mk-separator); }
+.mk-help nav ol { list-style: none; margin: 0; padding: 0; }
+.mk-help nav a {
+  display: block; padding: 6px 12px; border-radius: var(--mk-radius-s);
+  color: var(--mk-label); text-decoration: none; font-size: 13px;
+}
+.mk-help nav a:hover, .mk-help nav a:focus-visible { background: color-mix(in srgb, var(--mk-label) 8%, transparent); outline: none; }
+.mk-help nav a[aria-current="true"] { background: var(--mk-accent-fill); color: var(--mk-on-accent); }
+.mk-help nav li.mk-sub a { padding-left: 24px; font-size: 12px; color: var(--mk-label-2); }
+.mk-help article { overflow: auto; padding: 18px 26px 40px; background: var(--mk-surface); }
+.mk-help article section { scroll-margin-top: 12px; }
+.mk-help article section + section { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--mk-separator); }
+.mk-help article h3 { font-size: 16px; margin: 0 0 8px; }
+.mk-help article h4 { font-size: 14px; margin: 14px 0 6px; }
+.mk-help article p, .mk-help article li { max-width: 66ch; }
+.mk-help article code { font-size: 12px; background: var(--mk-surface-2); padding: 1px 5px; border-radius: 5px; }
+.mk-help article .mk-empty { color: var(--mk-label-2); }
+.mk-help mark { background: color-mix(in srgb, var(--mk-accent-fill) 25%, transparent); color: inherit; border-radius: 3px; }
+@media (max-width: 680px) {
+  .mk-help .mk-help-body { grid-template-columns: 1fr; }
+  .mk-help nav { display: none; }
+  .mk-help header input[type="search"] { width: 140px; }
+}
+
+/* Cambio di tema: apertura a cerchio animata da macos-kit.js (come My Hub Spot) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* Riserva senza View Transitions: dissolvenza breve dei colori */
+.mk-theme-fade, .mk-theme-fade * {
+  transition: background-color 240ms, color 240ms, border-color 240ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Nell'app nativa (data-shell="native") la barra del titolo è già della finestra: meno margine sopra. */
+:root[data-shell="native"] .mk-toolbar { top: 8px; margin-top: 8px; }

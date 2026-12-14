@@ -8,6 +8,10 @@
 	<string>ClipHistory</string>
 	<key>CFBundleExecutable</key>
 	<string>ClipHistory</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.tradingfarm.cliphistory</string>
 	<key>CFBundlePackageType</key>

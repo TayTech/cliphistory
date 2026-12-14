@@ -141,10 +141,30 @@ Sources/
   Paster.swift                 Accessibility permission and synthetic ⌘V
 Resources/
   Info.plist
+  AppIcon.icns                 the app icon, generated from Tools/MakeIcon.swift
   Guide/guide.it.md            the guide, Italian
   Guide/guide.en.md            the guide, English
   Guide/macos-kit.css          the design kit the guide window uses
+Tools/
+  MakeIcon.swift               draws the icon; `make icon` redraws AppIcon.icns
 ```
+
+## The icon
+
+The icon is not a picture file somebody once exported: it is drawn in code, by
+`Tools/MakeIcon.swift`, which renders every size of the iconset separately so the
+16 px version is drawn at 16 px instead of being a shrunken 1024. Change the drawing
+and run:
+
+```
+make icon
+```
+
+That regenerates `Resources/AppIcon.icns`, which the next `make install` copies into
+the bundle. ClipHistory is an accessory app, so the icon never appears in the Dock —
+you see it in Finder, Spotlight, System Settings → Login Items and in the Accessibility
+list. The menu-bar icon is a separate thing: a system symbol, which is what Apple asks
+for up there, so it follows the menu bar's light and dark appearance by itself.
 
 `make` builds, `make install` installs, `make clean` cleans up.
 
